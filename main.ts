@@ -70,8 +70,12 @@ function mirrorTree(fromFolder: string, toFolder: string): { copied: number; cop
 function handIn(): void {
   // Start from an empty hand-in folder: a leftover from an earlier run
   // would be described by the dossier as if it belonged to this entry.
-  rmSync(handinFolder, { recursive: true, force: true });
+  // Clear only the entries inside the folder, never the folder itself:
+  // on the grader the folder is a mount point the program may not remove.
   mkdirSync(handinFolder, { recursive: true });
+  for (const entry of readdirSync(handinFolder)) {
+    rmSync(join(handinFolder, entry), { recursive: true, force: true });
+  }
 
   let totalFiles = 0;
   let totalBytes = 0;
